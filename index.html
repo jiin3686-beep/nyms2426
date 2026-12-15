@@ -1949,79 +1949,106 @@
         grouped[dKey].push(ph);
       });
 
-      targetEl.innerHTML = "";
-      Object.keys(grouped).forEach((dKey) => {
-        const section = document.createElement("div");
-        section.className = "date-section";
-        section.innerHTML = `<div class="date-label">${esc(dKey)} (${grouped[dKey].length}장)</div>`;
-const dateGrid = document.createElement("div");
-dateGrid.className = "photo-grid";
-        grouped[dKey].forEach((ph) => {
-          const article = document.createElement("article");
-          article.className = "photo-item";
-          const placeLabel = ph.buildingId
-            ? `${BUILDINGS[ph.buildingId]?.name || ""} ${ph.floor || ""} ${ph.spaceName || ""}`.trim()
-            : (ph.spaceName || "");
+     targetEl.innerHTML = "";
+  Object.keys(grouped).forEach((dKey) => {
+    const section = document.createElement("div");
+    section.className = "date-section";
+    section.innerHTML = `<div class="date-label">${esc(dKey)} (${grouped[dKey].length}장)</div>`;
 
-          const commentsHtml = (ph.comments || [])
-            .map(
-              (c) =>
-                `<div class="comment-line"><strong>${esc(c.author)}:</strong>${esc(c.text)}</div>`
-            )
-            .join("");
+    const dateGrid = document.createElement("div");
+    dateGrid.className = "photo-gallery-grid";
 
-          article.innerHTML = `
-            <div class="photo-info">
-              <span>작성자: <strong>${esc(ph.author)}</strong></span>
-              <span>${esc(placeLabel)}</span>
-            </div>
-           ${(() => {
-  const imgs = Array.isArray(ph.images) && ph.images.length
-    ? ph.images
-    : (ph.imageData ? [ph.imageData] : []);
-  return `<div class="photo-gallery-grid">${imgs.map((src, idx) =>
-    `<div class="photo-item"><img src="${src}" alt="${esc(ph.note || "남양중학교 사진")} (${idx + 1})" loading="lazy" /></div>`
-  ).join("")}</div>`;
-})()}
-            ${ph.note ? `<div class="photo-note">${esc(ph.note)}</div>` : ""}
-            <div class="comment-box">
-              <div>${commentsHtml}</div>
-              <form class="comment-form" data-ph-id="${ph.id}">
-                <input type="text" class="comment-input" placeholder="${esc(appState.currentUser)}로 댓글 달기..." required />
-                <button type="submit" class="pill-btn">등록</button>
-              </form>
-            </div>
-          `;
+    grouped[dKey].forEach((ph) => {
+      const article = document.createElement("article");
+      article.className = "photo-post";
 
-          const cForm = article.querySelector(".comment-form");
-          cForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const cInput = cForm.querySelector(".comment-input");
-            const msg = cInput.value.trim();
-            if (!msg) return;
+      const placeLabel = ph.buildingId
+        ? `${BUILDINGS[ph.buildingId]?.name || ""} ${ph.floor || ""} ${ph.spaceName || ""}`.trim()
+        : (ph.spaceName || "");
 
-            const found = appState.photos.find((item) => item.id === ph.id);
-            if (found) {
-              if (!Array.isArray(found.comments)) found.comments = [];
-              found.comments.push({
-                id: "cmt_" + Date.now(),
-                author: appState.currentUser,
-                text: msg,
-                createdAt: Date.now()
-              });
-              persistAppState();
-              cInput.value = "";
-              renderPhotosByDate(targetEl, photoList);
-            }
-          });
+      const commentsHtml = (ph.comments || [])
+        .map(
+          (c) =>
+            `<div class="comment-line"><strong>${esc(c.author)}</strong>: ${esc(c.text)}</div>`
+        )
+        .join("");
 
-         dateGrid.appendChild(article);
-});
-section.appendChild(dateGrid);
-targetEl.appendChild(section);
+      article.innerHTML = `
+        <div class="photo-info">
+          <span>작성자: <strong>${esc(ph.author || "")}</strong></span>
+          <span>${esc(placeLabel)}</span>
+        </div>
+        ${ph.note ? `<div class="photo-note">${esc(ph.note)}</div>` : ""}
+        <div class="photo-comments">${commentsHtml}</div>
+        <div class="comment-form-row">
+          <input type="text" class="comment-input" placeholder="댓글 입력..." />
+          <button type="button" class="comment-submit-btn">등록</button>
+        </div>
+      `;
+
+      const imgs = Array.isArray(ph.images) && ph.images.length
+        ? ph.images
+        : (ph.imageData ? [ph.imageData] : []);
+
+      if (imgs.length) {
+        const gridWrap = document.createElement("div");
+        gridWrap.className = "photo-gallery-grid";
+        imgs.forEach((src) => {
+          if (!src) return;
+          const item = document.createElement("div");
+          item.className = "photo-item";
+          const imgEl = document.createElement("img");
+          imgEl.src = src;
+          imgEl.alt = esc(ph.note || ph.spaceName || "업로드 사진");
+          item.appendChild(imgEl);
+          gridWrap.appendChild(item);
         });
+        article.insertBefore(gridWrap, article.querySelector(".photo-comments"));
+      }
 
-       
+      if (ph.author && ph.author === appState.currentUser) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-photo-btn";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => {
+          if (!confirm("이 사진을 삭제할까요?")) return;
+          appState.photos = appState.photos.filter((item) => item.id !== ph.id);
+          persistAppState();
+          refreshPins();
+          renderPhotosByDate(targetEl, photoList.filter((item) => item.id !== ph.id));
+        });
+        article.querySelector(".photo-info").appendChild(delBtn);
+      }
+
+      const cInput = article.querySelector(".comment-input");
+      const cBtn = article.querySelector(".comment-submit-btn");
+      cBtn.addEventListener("click", () => {
+        const msg = cInput.value.trim();
+        if (!msg) return;
+
+        const found = appState.photos.find((item) => item.id === ph.id);
+        if (found) {
+          if (!Array.isArray(found.comments)) found.comments = [];
+          found.comments.push({
+            id: "cmt_" + Date.now(),
+            author: appState.currentUser,
+            text: msg,
+            createdAt: Date.now()
+          });
+        }
+        persistAppState();
+        cInput.value = "";
+        renderPhotosByDate(targetEl, photoList);
+      });
+
+      dateGrid.appendChild(article);
+    });
+
+    section.appendChild(dateGrid);
+    targetEl.appendChild(section);
+  });
+}
     }
 
     function esc(str) {
