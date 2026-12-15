@@ -1954,7 +1954,8 @@
         const section = document.createElement("div");
         section.className = "date-section";
         section.innerHTML = `<div class="date-label">${esc(dKey)} (${grouped[dKey].length}장)</div>`;
-
+const dateGrid = document.createElement("div");
+dateGrid.className = "photo-grid";
         grouped[dKey].forEach((ph) => {
           const article = document.createElement("article");
           article.className = "photo-item";
