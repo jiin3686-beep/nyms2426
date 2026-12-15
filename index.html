@@ -587,6 +587,25 @@
       background: var(--white);
       font-size: 12px;
     }
+    .photo-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.photo-gallery-grid .photo-item {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.photo-gallery-grid .photo-item img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
   </style>
 </head>
 <body>
@@ -1939,7 +1958,14 @@
               <span>작성자: <strong>${esc(ph.author)}</strong></span>
               <span>${esc(placeLabel)}</span>
             </div>
-            <img src="${ph.imageData}" alt="${esc(ph.note || "남양중학교 사진")}" />
+           ${(() => {
+  const imgs = Array.isArray(ph.images) && ph.images.length
+    ? ph.images
+    : (ph.imageData ? [ph.imageData] : []);
+  return `<div class="photo-gallery-grid">${imgs.map((src, idx) =>
+    `<div class="photo-item"><img src="${src}" alt="${esc(ph.note || "남양중학교 사진")} (${idx + 1})" loading="lazy" /></div>`
+  ).join("")}</div>`;
+})()}
             ${ph.note ? `<div class="photo-note">${esc(ph.note)}</div>` : ""}
             <div class="comment-box">
               <div>${commentsHtml}</div>
@@ -1972,11 +1998,13 @@
             }
           });
 
-          section.appendChild(article);
+         dateGrid.appendChild(article);
+});
+section.appendChild(dateGrid);
+targetEl.appendChild(section);
         });
 
-        targetEl.appendChild(section);
-      });
+       
     }
 
     function esc(str) {
