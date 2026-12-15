@@ -1881,54 +1881,55 @@
     }
 
     function attachUploadHandler({ placeId, buildingId, floor, spaceName, onDone }) {
-      const form = document.getElementById("upload-form");
-      if (!form) return;
+  const form = document.getElementById("upload-form");
+  if (!form) return;
 
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const fileEl = document.getElementById("upload-file");
-        const dateEl = document.getElementById("upload-date");
-        const noteEl = document.getElementById("upload-note");
-        const files = Array.from(fileEl.files || []);
-if (!files.length) return;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fileEl = document.getElementById("upload-file");
+    const dateEl = document.getElementById("upload-date");
+    const noteEl = document.getElementById("upload-note");
+    const files = Array.from(fileEl.files || []);
+    if (!files.length) return;
 
-const compressImage = (file) => new Promise((resolve, reject) => {
-  const img = new Image();
-  const url = URL.createObjectURL(file);
-  img.onload = () => {
-    URL.revokeObjectURL(url);
-    const maxW = 1000;
-    const scale = img.width > maxW ? maxW / img.width : 1;
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    resolve(canvas.toDataURL("image/jpeg", 0.75));
-  };
-  img.onerror = reject;
-  img.src = url;
-});
+    const compressImage = (file) => new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxW = 1000;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
 
-Promise.all(files.map(compressImage)).then((compressedImages) => {
-  appState.photos.unshift({
-    id: "ph_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-    placeId,
-    buildingId,
-    floor,
-    spaceName,
-    date: dateEl.value || new Date().toISOString().slice(0, 10),
-    note: noteEl.value.trim(),
-    author: appState.currentUser,
-    imageData: compressedImages[0] || "",
-    images: compressedImages,
-    createdAt: Date.now(),
-    comments: []
+    Promise.all(files.map(compressImage)).then((compressedImages) => {
+      appState.photos.unshift({
+        id: "ph_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        placeId,
+        buildingId,
+        floor,
+        spaceName,
+        date: dateEl.value || new Date().toISOString().slice(0, 10),
+        note: noteEl.value.trim(),
+        author: appState.currentUser,
+        imageData: compressedImages[0] || "",
+        images: compressedImages,
+        createdAt: Date.now(),
+        comments: []
+      });
+      persistAppState();
+      refreshPins();
+      if (typeof onDone === "function") onDone();
+    });
   });
-  persistAppState();
-  refreshPins();
-  if (typeof onDone === "function") onDone();
-});
 }
     function renderPhotosByDate(targetEl, photoList) {
       if (!targetEl) return;
