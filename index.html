@@ -606,6 +606,21 @@
   max-height: none;
   object-fit: cover;
 }
+    .delete-photo-btn {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 12px;
+  border: 1px solid #d32f2f;
+  background: #fff;
+  color: #d32f2f;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.delete-photo-btn:hover {
+  background: #d32f2f;
+  color: #fff;
+}
   </style>
 </head>
 <body>
@@ -1985,7 +2000,23 @@
           <button type="button" class="comment-submit-btn">등록</button>
         </div>
       `;
-
+if (ph.author && ph.author === appState.currentUser) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-photo-btn";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => {
+          if (!confirm("이 게시물을 삭제할까요?")) return;
+          appState.photos = appState.photos.filter((item) => item.id !== ph.id);
+          persistAppState();
+          if (typeof refreshPins === "function") refreshPins();
+          renderPhotosByDate(
+            targetEl,
+            photoList.filter((item) => item.id !== ph.id)
+          );
+        });
+        article.querySelector(".photo-info").appendChild(delBtn);
+      }
       const imgs = Array.isArray(ph.images) && ph.images.length
         ? ph.images
         : (ph.imageData ? [ph.imageData] : []);
@@ -2049,7 +2080,6 @@
     targetEl.appendChild(section);
   });
 }
-    }
 
     function esc(str) {
       return String(str || "")
