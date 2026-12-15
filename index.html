@@ -1887,7 +1887,7 @@
       return `
         <form class="upload-card" id="upload-form">
           <div><strong>${esc(labelTitle)}</strong> <span class="sub-text">(작성자: ${esc(appState.currentUser || "")})</span></div>
-          <input type="file" id="upload-file" accept="image/*" required />
+          
           <input type="file" id="upload-file" accept="image/*" multiple required />
           <input type="text" id="upload-note" class="search-input" placeholder="사진 설명/메모 (선택)" />
           <button type="submit" class="primary search-btn">등록하기</button>
