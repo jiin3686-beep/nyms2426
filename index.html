@@ -2061,24 +2061,24 @@ function openPhotoDetailModal(photoId, imgSrc) {
   });
 }
     function renderPhotosByDate(targetEl, photoList) {
-      if (!targetEl) return;
-      if (!photoList.length) {
-        targetEl.innerHTML = `<div class="sub-text">아직 등록된 사진이 없습니다.</div>`;
-        return;
-      }
+  if (!targetEl) return;
+  if (!photoList.length) {
+    targetEl.innerHTML = `<div class="sub-text">아직 등록된 사진이 없습니다.</div>`;
+    return;
+  }
 
-      const sorted = [...photoList].sort(
-        (a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt
-      );
+  const sorted = [...photoList].sort(
+    (a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt
+  );
 
-      const grouped = {};
-      sorted.forEach((ph) => {
-        const dKey = ph.date || "날짜 미상";
-        if (!grouped[dKey]) grouped[dKey] = [];
-        grouped[dKey].push(ph);
-      });
+  const grouped = {};
+  sorted.forEach((ph) => {
+    const dKey = ph.date || "날짜 미상";
+    if (!grouped[dKey]) grouped[dKey] = [];
+    grouped[dKey].push(ph);
+  });
 
-     targetEl.innerHTML = "";
+  targetEl.innerHTML = "";
   Object.keys(grouped).forEach((dKey) => {
     const section = document.createElement("div");
     section.className = "date-section";
@@ -2088,23 +2088,23 @@ function openPhotoDetailModal(photoId, imgSrc) {
     dateGrid.className = "photo-gallery-grid";
 
     grouped[dKey].forEach((ph) => {
-  const item = document.createElement("div");
-  item.className = "photo-item";
+      const item = document.createElement("div");
+      item.className = "photo-item";
 
-  const img = document.createElement("img");
-  img.src = ph.imageData || ph.url || ph.src || "";
-  img.alt = ph.note || ph.author || "사진";
+      const img = document.createElement("img");
+      img.src = ph.imageData || ph.url || ph.src || "";
+      img.alt = ph.note || ph.author || "사진";
 
-  const badge = document.createElement("span");
-  badge.className = "photo-author-badge";
-  badge.textContent = ph.author || "";
+      const badge = document.createElement("span");
+      badge.className = "photo-author-badge";
+      badge.textContent = ph.author || "";
 
-  item.appendChild(img);
-  if (ph.author) {
-    item.appendChild(badge);
-  }
-  dateGrid.appendChild(item);
-});
+      item.appendChild(img);
+      if (ph.author) {
+        item.appendChild(badge);
+      }
+      dateGrid.appendChild(item);
+
       const imgs = Array.isArray(ph.images) && ph.images.length
         ? ph.images
         : (ph.imageData ? [ph.imageData] : []);
@@ -2114,29 +2114,31 @@ function openPhotoDetailModal(photoId, imgSrc) {
         gridWrap.className = "photo-gallery-grid";
         imgs.forEach((src) => {
           if (!src) return;
-          const item = document.createElement("div");
-          item.className = "photo-item";
+          const subItem = document.createElement("div");
+          subItem.className = "photo-item";
 
           const imgEl = document.createElement("img");
           imgEl.src = src;
           imgEl.alt = esc(ph.note || ph.spaceName || "업로드 사진");
-          item.appendChild(imgEl);
+          subItem.appendChild(imgEl);
 
           if (ph.author) {
-            const badge = document.createElement("span");
-            badge.className = "photo-author-badge";
-            badge.textContent = ph.author;
-            item.appendChild(badge);
+            const subBadge = document.createElement("span");
+            subBadge.className = "photo-author-badge";
+            subBadge.textContent = ph.author;
+            subItem.appendChild(subBadge);
           }
-          item.style.cursor = "pointer";
-          item.addEventListener("click", () => {
+          subItem.style.cursor = "pointer";
+          subItem.addEventListener("click", () => {
             openPhotoDetailModal(ph.id, src);
           });
-          gridWrap.appendChild(item);
+          gridWrap.appendChild(subItem);
         });
+        dateGrid.appendChild(gridWrap);
       }
-      dateGrid.appendChild(gridWrap);
-      section.appendChild(dateGrid);
-      targetEl.appendChild(section);
     });
-  }
+
+    section.appendChild(dateGrid);
+    targetEl.appendChild(section);
+  });
+}
