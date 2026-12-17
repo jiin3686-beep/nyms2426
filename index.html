@@ -2061,20 +2061,7 @@ if (ph.author && ph.author === appState.currentUser) {
         article.insertBefore(gridWrap, article.querySelector(".photo-comments"));
       }
 
-      if (ph.author && ph.author === appState.currentUser) {
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "delete-photo-btn";
-        delBtn.textContent = "삭제";
-        delBtn.addEventListener("click", () => {
-          if (!confirm("이 사진을 삭제할까요?")) return;
-          appState.photos = appState.photos.filter((item) => item.id !== ph.id);
-          persistAppState();
-          refreshPins();
-          renderPhotosByDate(targetEl, photoList.filter((item) => item.id !== ph.id));
-        });
-        article.querySelector(".photo-info").appendChild(delBtn);
-      }
+    
 
       const cInput = article.querySelector(".comment-input");
       const cBtn = article.querySelector(".comment-submit-btn");
