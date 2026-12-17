@@ -2012,47 +2012,24 @@
     dateGrid.className = "photo-gallery-grid";
 
     grouped[dKey].forEach((ph) => {
-      const article = document.createElement("article");
-      article.className = "photo-post";
+  const item = document.createElement("div");
+  item.className = "photo-item";
 
-      const placeLabel = ph.buildingId
-        ? `${BUILDINGS[ph.buildingId]?.name || ""} ${ph.floor || ""} ${ph.spaceName || ""}`.trim()
-        : (ph.spaceName || "");
+  const img = document.createElement("img");
+  img.src = ph.imageData || ph.url || ph.src || "";
+  img.alt = ph.note || ph.author || "사진";
 
-      const commentsHtml = (ph.comments || [])
-        .map(
-          (c) =>
-            `<div class="comment-line"><strong>${esc(c.author)}</strong>: ${esc(c.text)}</div>`
-        )
-        .join("");
+  const badge = document.createElement("span");
+  badge.className = "photo-author-badge";
+  badge.textContent = ph.author || "";
 
-      article.innerHTML = `
-        <div class="photo-info">
-          <span>작성자: <strong>${esc(ph.author || "")}</strong></span>
-          <span>${esc(placeLabel)}</span>
-        </div>
-        ${ph.note ? `<div class="photo-note">${esc(ph.note)}</div>` : ""}
-        <div class="photo-comments">${commentsHtml}</div>
-        <div class="comment-form-row">
-          <input type="text" class="comment-input" placeholder="댓글 입력..." />
-          <button type="button" class="comment-submit-btn">등록</button>
-        </div>
-      `;
-if (ph.author && ph.author === appState.currentUser) {
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "delete-photo-btn";
-        delBtn.textContent = "삭제";
-        delBtn.addEventListener("click", () => {
-          if (!confirm("이 게시물을 삭제할까요?")) return;
-          appState.photos = appState.photos.filter((item) => item.id !== ph.id);
-          persistAppState();
-          if (typeof refreshPins === "function") refreshPins();
-          renderPhotosByDate(
-            targetEl,
-            photoList.filter((item) => item.id !== ph.id)
-          );
-        });
+  item.appendChild(img);
+  if (ph.author) {
+    item.appendChild(badge);
+  }
+  dateGrid.appendChild(item);
+});
+
         article.querySelector(".photo-info").appendChild(delBtn);
       }
       const imgs = Array.isArray(ph.images) && ph.images.length
