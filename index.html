@@ -621,6 +621,20 @@
   background: #d32f2f;
   color: #fff;
 }
+    .photo-author-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.58);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
   </style>
 </head>
 <body>
@@ -2026,13 +2040,23 @@ if (ph.author && ph.author === appState.currentUser) {
         gridWrap.className = "photo-gallery-grid";
         imgs.forEach((src) => {
           if (!src) return;
-          const item = document.createElement("div");
-          item.className = "photo-item";
-          const imgEl = document.createElement("img");
-          imgEl.src = src;
-          imgEl.alt = esc(ph.note || ph.spaceName || "업로드 사진");
-          item.appendChild(imgEl);
-          gridWrap.appendChild(item);
+                  const item = document.createElement("div");
+        item.className = "photo-item";
+
+        const imgEl = document.createElement("img");
+        imgEl.src = src;
+        imgEl.alt = esc(ph.note || ph.spaceName || "업로드 사진");
+        item.appendChild(imgEl);
+
+        if (ph.author) {
+          const badge = document.createElement("span");
+          badge.className = "photo-author-badge";
+          badge.textContent = ph.author;
+          item.appendChild(badge);
+        }
+        gridWrap.appendChild(item);
+
+         
         });
         article.insertBefore(gridWrap, article.querySelector(".photo-comments"));
       }
