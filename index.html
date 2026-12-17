@@ -2105,8 +2105,6 @@ function openPhotoDetailModal(photoId, imgSrc) {
   }
   dateGrid.appendChild(item);
 });
-
-    
       const imgs = Array.isArray(ph.images) && ph.images.length
         ? ph.images
         : (ph.imageData ? [ph.imageData] : []);
@@ -2116,39 +2114,29 @@ function openPhotoDetailModal(photoId, imgSrc) {
         gridWrap.className = "photo-gallery-grid";
         imgs.forEach((src) => {
           if (!src) return;
-                  const item = document.createElement("div");
-        item.className = "photo-item";
+          const item = document.createElement("div");
+          item.className = "photo-item";
 
-        const imgEl = document.createElement("img");
-        imgEl.src = src;
-        imgEl.alt = esc(ph.note || ph.spaceName || "업로드 사진");
-        item.appendChild(imgEl);
+          const imgEl = document.createElement("img");
+          imgEl.src = src;
+          imgEl.alt = esc(ph.note || ph.spaceName || "업로드 사진");
+          item.appendChild(imgEl);
 
-        if (ph.author) {
-          const badge = document.createElement("span");
-          badge.className = "photo-author-badge";
-          badge.textContent = ph.author;
-          item.appendChild(badge);
-        }
-        item.style.cursor = "pointer";
-item.addEventListener("click", () => {
-  openPhotoDetailModal(ph.id, src);
-});
-gridWrap.appendChild(item);
+          if (ph.author) {
+            const badge = document.createElement("span");
+            badge.className = "photo-author-badge";
+            badge.textContent = ph.author;
+            item.appendChild(badge);
+          }
+          item.style.cursor = "pointer";
+          item.addEventListener("click", () => {
+            openPhotoDetailModal(ph.id, src);
+          });
+          gridWrap.appendChild(item);
+        });
+      }
+      dateGrid.appendChild(gridWrap);
+      section.appendChild(dateGrid);
+      targetEl.appendChild(section);
     });
-    dateGrid.appendChild(gridWrap);
-    section.appendChild(dateGrid);
-    targetEl.appendChild(section);
   }
-
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-  </script>
-</body>
-</html>
